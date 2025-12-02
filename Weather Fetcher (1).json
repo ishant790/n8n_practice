@@ -1,0 +1,202 @@
+{
+  "name": "Weather Fetcher",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "={{   `https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.0060&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weathercode&timezone=auto&start_date=${$now.format('yyyy-MM-dd')}&end_date=${$now.format('yyyy-MM-dd')}` }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "61849860-4b8c-416a-9d1d-f3fb8c17026d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6122bb21-a552-4884-8c87-0ee4400698d3",
+              "leftValue": "={{ $json.daily.temperature_2m_max[0] }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "1eb64807-1666-485e-9837-710903bcbc56",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"highTemperature\": \"{{ $json.daily.temperature_2m_max[0] }} {{ $json.daily_units.temperature_2m_max }}\",\n  \"lowTemperature\": \"{{ $json.daily.temperature_2m_min[0] }} {{ $json.daily_units.temperature_2m_min }}\",\n  \"weathercode\": \"{{ $json.daily.weathercode[0] }}\",\n  \"forecast\": \"Today’s weather forecast: ☀️ <br> Temperature: High {{ $json.daily.temperature_2m_max[0] }} {{ $json.daily_units.temperature_2m_max }} | Low {{ $json.daily.temperature_2m_min[0] }} {{ $json.daily_units.temperature_2m_min }} <br> Advice: It's warm and sunny, put on some sun protection and bring your shades\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        112
+      ],
+      "id": "c8ae1057-5ab5-4f99-bf5f-7d128ed9b2d7",
+      "name": "Warm"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"highTemperature\": \"{{ $json.daily.temperature_2m_max[0] }} {{ $json.daily_units.temperature_2m_max }}\",\n  \"lowTemperature\": \"{{ $json.daily.temperature_2m_min[0] }} {{ $json.daily_units.temperature_2m_min }}\",\n  \"weathercode\": \"{{ $json.daily.weathercode[0] }}\",\n  \"forecast\": \"Today’s weather forecast: 🌧 <br> Temperature: High {{ $json.daily.temperature_2m_max[0] }} {{ $json.daily_units.temperature_2m_max }} | Low {{ $json.daily.temperature_2m_min[0] }} {{ $json.daily_units.temperature_2m_min }} <br> Advice: It’s cool or rainy today — bring a jacket 🧥 and an umbrella ☔\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        -96
+      ],
+      "id": "01fecf32-7639-4ab8-9d5e-7697c7c34948",
+      "name": "Cold"
+    },
+    {
+      "parameters": {
+        "sendTo": "ishantan09@gmail.com",
+        "subject": "Today's weather forcast",
+        "message": "= {{ $json.forecast }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        16
+      ],
+      "id": "2be1f531-395e-48e9-ab44-9548064a1170",
+      "name": "Send a message",
+      "webhookId": "6d85681e-da3e-4b71-a035-c0f2aa956601",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        0
+      ],
+      "id": "496fe251-1a7a-4929-ae1f-c16f36b6e4cb",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Cold",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cold": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warm": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3f30727b-fb30-4906-bd6b-c82aa56ea08f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "26da72b705f48182ab6c189518b744430113bf4f7adca6487dafcb5d2209e99a"
+  },
+  "id": "ySmJR1wpC6FNEqY6",
+  "tags": []
+}

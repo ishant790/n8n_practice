@@ -1,0 +1,580 @@
+{
+  "name": "Inbox Manager",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7d295b88-6919-41f9-b6f0-27fe45229a50",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "=Subject: {{ $json.subject }} \nEmail body: {{ $json.text }}\nSender email: {{ $json.from.value[0].address }}\nSender name: {{ $json.from.value[0].name }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Monitoring",
+              "description": "Classify any message as MONITORING where the sender's name or email matches any of the following - eval@site24x7.com - Site24x7"
+            },
+            {
+              "category": "PRIORITY",
+              "description": "Classify any message as priority where the sender's name or email matches any of the following sponsors: |- team@user.hostinger.com, Classify it as PRIORITY if it seems important .Classify any message as PRIORITY where the subjects contains the keyword 'JSM-PRIORITY'"
+            },
+            {
+              "category": "Newsletter",
+              "description": "=Classify any message as Newsletter where the sender's name or email matches any of the following: - CBC-MIB <no-reply@sampark.gov.in> - Prime Minister's Office <no-reply@sampark.gov.in> \n\nClassify any message that you think sounds like as a newsletter.\nClassify any message as NEWLETTER where the subject contains the keyword 'Ishant-NEWLETTER'"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2ee53265-fb3a-4709-9700-01fdd82ec46f",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        144,
+        208
+      ],
+      "id": "657089f7-4546-43de-9267-8b0930683df1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "pjGFGN59FyZ0b0pU",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_6011724597472869022"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        0
+      ],
+      "id": "0eb5827f-68fb-4cca-a8d6-5bf873719fa8",
+      "name": "Priority",
+      "webhookId": "771b8b72-d1c7-4d70-bee1-043e542e88f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_3825032248992613359"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        -224
+      ],
+      "id": "5254371d-e7ae-4c4f-a832-4330dd4f33b9",
+      "name": "Monitoring",
+      "webhookId": "771b8b72-d1c7-4d70-bee1-043e542e88f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_5301324301214148991"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        240
+      ],
+      "id": "54f4288c-0f53-4e2f-93ed-b81b0c0d473d",
+      "name": "Newsletter",
+      "webhookId": "771b8b72-d1c7-4d70-bee1-043e542e88f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "INBOX"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        864,
+        240
+      ],
+      "id": "cc9d9f05-6c64-4346-ab2d-0e1171a09fee",
+      "name": "Remove label from message",
+      "webhookId": "e4f637a3-9747-41ba-84a8-19a35d2b6e6e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "=Subject: {{ $json.Subject }} \nEmail body: {{ $json.snippet }}\nSender: {{ $json.From }}\n",
+        "categories": {
+          "categories": [
+            {
+              "category": "Monitoring",
+              "description": "Classify any message as MONITORING where the sender's name or email matches any of the following - eval@site24x7.com - Site24x7"
+            },
+            {
+              "category": "PRIORITY",
+              "description": "Classify any message as priority where the sender's name or email matches any of the following sponsors: |- team@user.hostinger.com, Classify it as PRIORITY if it seems important .Classify any message as PRIORITY where the subjects contains the keyword 'JSM-PRIORITY'"
+            },
+            {
+              "category": "Newsletter",
+              "description": "=Classify any message as Newsletter where the sender's name or email matches any of the following: - CBC-MIB <no-reply@sampark.gov.in> - Prime Minister's Office <no-reply@sampark.gov.in> \n\nClassify any message that you think sounds like as a newsletter.\nClassify any message as NEWLETTER where the subject contains the keyword 'Ishant-NEWLETTER'"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        64
+      ],
+      "id": "6c955aba-bb30-4aef-8252-086952406a7d",
+      "name": "Text Classifier1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        272
+      ],
+      "id": "153013af-a695-48df-a72e-98d22cc6cc1e",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "pjGFGN59FyZ0b0pU",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_6011724597472869022"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        64
+      ],
+      "id": "972a3020-f7ff-438e-8b91-c22a66fab391",
+      "name": "Priority1",
+      "webhookId": "771b8b72-d1c7-4d70-bee1-043e542e88f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_3825032248992613359"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        -160
+      ],
+      "id": "b64f4a19-f9e9-4915-aeed-993534f9d326",
+      "name": "Monitoring1",
+      "webhookId": "771b8b72-d1c7-4d70-bee1-043e542e88f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_5301324301214148991"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        304
+      ],
+      "id": "7944645f-21ae-4892-ad17-16181aa2fdf9",
+      "name": "Newsletter1",
+      "webhookId": "771b8b72-d1c7-4d70-bee1-043e542e88f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "INBOX"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2224,
+        304
+      ],
+      "id": "87a222ab-542f-4c17-80ea-c00ec47bfbbc",
+      "name": "Remove label from message1",
+      "webhookId": "e4f637a3-9747-41ba-84a8-19a35d2b6e6e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        80
+      ],
+      "id": "de5a5a62-cc47-4c05-a52f-21a49efaf81e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 12,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        80
+      ],
+      "id": "7fad51f5-efac-4657-9776-953b0c8ceb09",
+      "name": "Get many messages",
+      "webhookId": "65da4944-d718-444d-9e5f-7c99799a9662",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW42mpa6g2GfNttN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Auto categories new emails\n\n**Assign labels to each email to categories and keep inbox organized**",
+        "height": 784,
+        "width": 1232,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -176,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "9b68c9d2-1ecd-4920-b19c-03dd963f87eb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Auto categories existing emails\nAssign labels to each email to categories and keep inbox organized ",
+        "height": 688,
+        "width": 1408
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1120,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "6e261d74-bad1-49fc-958c-3ffb52e9cbd4",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {
+    "Gmail Trigger": [
+      {
+        "json": {
+          "id": "19adafeb6a545b5b",
+          "threadId": "19adafcf538219e2",
+          "labelIds": [
+            "UNREAD",
+            "IMPORTANT",
+            "SENT",
+            "INBOX",
+            "Label_5301324301214148991"
+          ],
+          "sizeEstimate": 590,
+          "headers": {
+            "mime-version": "MIME-Version: 1.0",
+            "date": "Date: Mon, 1 Dec 2025 23:08:35 +0530",
+            "message-id": "Message-ID: <CANzFzcADYW=OSqO3CbdHaPy0yiOKwCmgVDTHUbg5iykFSpEk2Q@mail.gmail.com>",
+            "subject": "Subject: Hello, n8n concepts weekly here | Ishant-NEWLETTER",
+            "from": "From: Ishant Singh <ishantan09@gmail.com>",
+            "to": "To: Ishant Singh <ishantan09@gmail.com>",
+            "content-type": "Content-Type: multipart/alternative; boundary=\"000000000000fb8d000644e77278\""
+          },
+          "html": "<div dir=\"ltr\">Random</div>\n",
+          "text": "Random\n",
+          "textAsHtml": "<p>Random</p>",
+          "subject": "Hello, n8n concepts weekly here | Ishant-NEWLETTER",
+          "date": "2025-12-01T17:38:35.000Z",
+          "to": {
+            "value": [
+              {
+                "address": "ishantan09@gmail.com",
+                "name": "Ishant Singh"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Ishant Singh</span> &lt;<a href=\"mailto:ishantan09@gmail.com\" class=\"mp_address_email\">ishantan09@gmail.com</a>&gt;</span>",
+            "text": "\"Ishant Singh\" <ishantan09@gmail.com>"
+          },
+          "from": {
+            "value": [
+              {
+                "address": "ishantan09@gmail.com",
+                "name": "Ishant Singh"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Ishant Singh</span> &lt;<a href=\"mailto:ishantan09@gmail.com\" class=\"mp_address_email\">ishantan09@gmail.com</a>&gt;</span>",
+            "text": "\"Ishant Singh\" <ishantan09@gmail.com>"
+          },
+          "messageId": "<CANzFzcADYW=OSqO3CbdHaPy0yiOKwCmgVDTHUbg5iykFSpEk2Q@mail.gmail.com>"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Monitoring",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Priority",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newsletter": {
+      "main": [
+        [
+          {
+            "node": "Remove label from message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier1": {
+      "main": [
+        [
+          {
+            "node": "Monitoring1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Priority1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Newsletter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newsletter1": {
+      "main": [
+        [
+          {
+            "node": "Remove label from message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4bffb79d-0ad0-4db2-a1ff-bb15d116e4f8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "26da72b705f48182ab6c189518b744430113bf4f7adca6487dafcb5d2209e99a"
+  },
+  "id": "lhWrSrExydKH4TXi",
+  "tags": []
+}
